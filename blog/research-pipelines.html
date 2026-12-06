@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Построение надёжных асинхронных исследовательских пайплайнов | Егор Лукьянов</title>
+    <link rel="canonical" href="https://luckyenough64.github.io/portfolio/blog/research-pipelines.html">
+    <link rel="alternate" hreflang="ru" href="https://luckyenough64.github.io/portfolio/blog/research-pipelines.html">
+    <link rel="alternate" hreflang="en" href="https://luckyenough64.github.io/portfolio/en/blog/research-pipelines.html">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../theme.js"></script>
+    <link rel="stylesheet" href="../atlas.css">
+    <script src="../site.js" defer></script>
+</head>
+<body class="article-page" data-language="ru">
+    <div class="app article-app">
+        <aside class="sidebar" id="sidebar"><div class="sidebar-role">research log detail</div><div class="buttons"><span class="button close"></span><span class="button minimize"></span><span class="button maximize"></span></div><nav class="sidebar-nav"><a href="../index.html">01 обзор</a><a href="../index.html#work">02 работа</a><a class="active" href="../index.html#logs">03 заметки</a><a href="../index.html#contacts">04 контакты</a></nav><div class="sidebar-footer"><div class="system-online">● LOG OPEN</div><div>LOG 005 · RELIABILITY</div></div></aside>
+        <main class="main"><header class="toolbar"><button class="mobile-menu" type="button" aria-controls="sidebar" aria-expanded="false">≡</button><span class="toolbar-crumb">~/research_logs/research-pipelines</span><div class="toolbar-meta"><span>LOG 005</span><nav class="language-switch" aria-label="Язык"><a class="active" data-language="ru" href="research-pipelines.html" aria-current="page">RU</a><a data-language="en" href="../en/blog/research-pipelines.html">EN</a></nav><span>RELIABILITY</span></div></header>
+            <div class="article-dashboard"><section class="article-shell"><div class="article-commandbar"><span><b>$</b> cat research-pipelines.md</span><span>research log</span></div><div class="article-body"><article class="article">
+                <a class="back-link" href="../index.html">← к портфолио</a>
+
+                <header class="article-hero">
+                    <p class="article-kicker">Исследовательские пайплайны / async-обработка / надёжность</p>
+                    <h1>Построение надёжных асинхронных исследовательских пайплайнов</h1>
+                    <p class="article-subtitle">О компромиссе между скоростью выполнения, сохранением прогресса и восстановлением после сбоя.</p>
+                    <div class="article-stats" aria-label="Ключевые свойства пайплайна">
+                        <span><strong>checkpoint</strong> прогресса</span>
+                        <span><strong>recovery</strong> после сбоя</span>
+                        <span><strong>smoke</strong> перед запуском</span>
+                    </div>
+                </header>
+
+                <section class="article-section">
+                    <h2>Стоимость потери прогресса</h2>
+                    <p>Раньше при проектировании исследовательских скриптов я в первую очередь думал о производительности.</p>
+                    <p>Как ускорить код. Как уменьшить время обработки. Как эффективнее использовать память. Как распараллелить вычисления.</p>
+                    <p>На длинных задачах отдельной проблемой становится потеря уже обработанных результатов.</p>
+                    <blockquote>Потеря результатов.</blockquote>
+                    <p>Несколько часов вычислений можно пережить. Несколько дней вычислений — уже значительно сложнее. Особенно если падение произошло на 99% выполнения.</p>
+                    <p>Именно тогда я начал смотреть на исследовательские пайплайны немного иначе.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Допущение об одном успешном запуске</h2>
+                    <p>Большинство исследовательских скриптов выглядят примерно так:</p>
+                    <pre><code>load_data()
+process_everything()
+save_results()</code></pre>
+                    <p>Такой код предполагает, что весь процесс завершится за один запуск.</p>
+                    <p>Мир, в котором:</p>
+                    <ul class="compact-list">
+                        <li>не возникает сетевых ошибок;</li>
+                        <li>база данных отвечает на каждом шаге;</li>
+                        <li>модель не возвращает ошибку;</li>
+                        <li>процессу хватает памяти;</li>
+                        <li>запуск не прерывается внешней системой.</li>
+                    </ul>
+                    <p>В реальной жизни такого мира не существует.</p>
+                    <p>Любой достаточно долгий процесс рано или поздно сталкивается со сбоем. Вопрос не в том, случится ли это. Вопрос в том, когда это произойдёт.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Когда исследование длится дольше рабочего дня</h2>
+                    <p>Есть принципиальная разница между задачей, которая работает:</p>
+                    <ul class="compact-list">
+                        <li>30 секунд;</li>
+                        <li>30 минут;</li>
+                        <li>30 часов.</li>
+                    </ul>
+                    <p>На коротких задачах вероятность сбоя невелика. По мере роста времени выполнения совокупная вероятность ошибки увеличивается.</p>
+                    <p>Именно поэтому многие исследовательские пайплайны работают прекрасно на тестовой выборке и начинают разваливаться на реальных данных.</p>
+                    <p>Не потому что данные плохие, а потому что архитектура изначально не предполагала длительную работу.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>История про анализ диалогов</h2>
+                    <p>Один из проектов, над которым мне довелось работать, был связан с анализом качества ответов чат-ботов.</p>
+                    <p>На входе были тысячи и десятки тысяч диалогов. Часть обработки выполнялась через LLM-классификацию.</p>
+                    <p>Каждый запрос занимал сравнительно немного времени. Но в сумме речь уже шла о многочасовой обработке.</p>
+                    <aside class="article-note">
+                        <p>Если пайплайн упадёт на 95% выполнения, повторный запуск снова обработает почти весь набор.</p>
+                    </aside>
+                    <p>В такой задаче промежуточное сохранение состояния становится частью базовой архитектуры.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Checkpointing как механизм восстановления</h2>
+                    <p>Долгое время я воспринимал промежуточные сохранения как дополнительную сложность.</p>
+                    <p>Сегодня я воспринимаю их как обязательную часть любого длительного исследования.</p>
+                    <p>Вместо подхода:</p>
+                    <pre><code>process_everything()
+save_results()</code></pre>
+                    <p>Появляется другой:</p>
+                    <pre><code>load_checkpoint()
+process_next_batch()
+save_checkpoint()</code></pre>
+                    <p>После каждого успешно обработанного блока сохраняется состояние системы.</p>
+                    <p>После сбоя процесс можно продолжить с последнего сохранённого состояния, не повторяя всю обработку.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Баланс скорости и восстанавливаемости</h2>
+                    <p>При оптимизации скорости полезно сравнить два сценария.</p>
+                    <div class="lesson-list">
+                        <div>
+                            <span>вариант A</span>
+                            <h3>Быстрый, но хрупкий</h3>
+                            <p>Работает 4 часа и падает на 99%.</p>
+                        </div>
+                        <div>
+                            <span>вариант B</span>
+                            <h3>Медленнее, но восстанавливается</h3>
+                            <p>Работает 6 часов и может продолжить обработку после сбоя.</p>
+                        </div>
+                    </div>
+                    <p>Для длительных исследований второй вариант может оказаться эффективнее по общему времени до готового результата.</p>
+                    <p>Повторная подготовка и проверка запуска часто обходятся дороже дополнительных вычислительных часов.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Асинхронность не делает систему надёжной</h2>
+                    <p>Когда появляются большие объёмы данных, многие начинают смотреть в сторону асинхронной обработки.</p>
+                    <p>И это действительно помогает: можно обрабатывать несколько задач одновременно, эффективнее использовать доступные ресурсы и значительно ускорить выполнение.</p>
+                    <p>Но есть важный нюанс.</p>
+                    <blockquote>Асинхронность может увеличить пропускную способность, но восстановление и идемпотентность требуют отдельных решений.</blockquote>
+                    <p>Более того, иногда она делает её сложнее. Появляются:</p>
+                    <ul class="compact-list">
+                        <li>дублирующиеся запросы;</li>
+                        <li>гонки состояний;</li>
+                        <li>частично обработанные результаты;</li>
+                        <li>ошибки повторного запуска.</li>
+                    </ul>
+                    <p>Поэтому после внедрения async настоящая работа только начинается.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Smoke tests перед длительным запуском</h2>
+                    <p>Одна из вещей, которую я начал ценить значительно больше с опытом, — предварительные проверки перед запуском тяжёлых вычислений.</p>
+                    <p>Некоторые ошибки можно обнаружить до начала длительной обработки.</p>
+                    <p>Например:</p>
+                    <ul class="compact-list">
+                        <li>отсутствует нужная партиция;</li>
+                        <li>таблица ещё не загрузилась;</li>
+                        <li>изменилась схема данных;</li>
+                        <li>источник вернул пустой результат;</li>
+                        <li>нарушились ожидаемые ограничения.</li>
+                    </ul>
+                    <p>Без проверки пайплайн может несколько часов честно выполнять работу, которая заведомо обречена на провал.</p>
+                    <aside class="article-note">
+                        <p>Smoke-тесты занимают секунды. Но могут сэкономить часы вычислений.</p>
+                    </aside>
+                </section>
+
+                <section class="article-section">
+                    <h2>Чему меня научили большие исследовательские пайплайны</h2>
+                    <div class="lesson-list">
+                        <div>
+                            <span>01</span>
+                            <h3>Длительный процесс должен учитывать возможность сбоя</h3>
+                            <p>Сценарий восстановления полезно определить до первого инцидента.</p>
+                        </div>
+                        <div>
+                            <span>02</span>
+                            <h3>Checkpoint лучше полного пересчёта</h3>
+                            <p>Особенно когда полный пересчёт занимает часы.</p>
+                        </div>
+                        <div>
+                            <span>03</span>
+                            <h3>Надёжность — это архитектурное свойство</h3>
+                            <p>Её нельзя добавить в конце проекта.</p>
+                        </div>
+                        <div>
+                            <span>04</span>
+                            <h3>Async делает систему быстрее</h3>
+                            <p>Но не делает её автоматически надёжнее.</p>
+                        </div>
+                        <div>
+                            <span>05</span>
+                            <h3>Smoke tests окупаются почти мгновенно</h3>
+                            <p>Особенно на длительных вычислениях.</p>
+                        </div>
+                        <div>
+                            <span>06</span>
+                            <h3>Возможность продолжить работу важнее максимальной скорости</h3>
+                            <p>Потому что исследовательский процесс обычно дороже вычислительных ресурсов.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="article-section article-conclusion">
+                    <h2>Заключение</h2>
+                    <p>Раньше я считал хорошим пайплайном тот, который быстро работает.</p>
+                    <p>Сегодня я скорее назову хорошим пайплайном тот, который спокойно переживает сбои.</p>
+                    <p>Потому что скорость помогает завершить исследование раньше. А надёжность помогает завершить его вообще.</p>
+                    <p>Именно поэтому сегодня, проектируя очередной исследовательский процесс, я думаю не только о том, как его запустить.</p>
+                    <blockquote>Я думаю о том, что произойдёт через несколько часов, если что-то пойдёт не так.</blockquote>
+                    <p>Как показывает практика, этот вопрос оказывается гораздо полезнее.</p>
+                </section>
+
+                <footer class="article-nav" aria-label="Навигация по статьям">
+                    <a class="back-link" href="ab-tests-lie.html">← назад: A/B тесты</a>
+                    <a class="next-link" href="analytical-infrastructure-notes.html">дальше: инфраструктурные наблюдения →</a>
+                </footer>
+            </article></div></section><footer class="page-footer">LOG 005</footer></div>
+        </main>
+    </div>
+</body>
+</html>

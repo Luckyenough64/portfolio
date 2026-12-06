@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Почему оценка Conversational AI сложнее, чем кажется | Егор Лукьянов</title>
+    <link rel="canonical" href="https://luckyenough64.github.io/portfolio/blog/conversational-ai-evaluation.html">
+    <link rel="alternate" hreflang="ru" href="https://luckyenough64.github.io/portfolio/blog/conversational-ai-evaluation.html">
+    <link rel="alternate" hreflang="en" href="https://luckyenough64.github.io/portfolio/en/blog/conversational-ai-evaluation.html">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../theme.js"></script>
+    <link rel="stylesheet" href="../atlas.css">
+    <script src="../site.js" defer></script>
+</head>
+<body class="article-page" data-language="ru">
+    <div class="app article-app">
+        <aside class="sidebar" id="sidebar"><div class="sidebar-role">research log detail</div><div class="buttons"><span class="button close"></span><span class="button minimize"></span><span class="button maximize"></span></div><nav class="sidebar-nav"><a href="../index.html">01 обзор</a><a href="../index.html#work">02 работа</a><a class="active" href="../index.html#logs">03 заметки</a><a href="../index.html#contacts">04 контакты</a></nav><div class="sidebar-footer"><div class="system-online">● LOG OPEN</div><div>LOG 002 · AI</div></div></aside>
+        <main class="main"><header class="toolbar"><button class="mobile-menu" type="button" aria-controls="sidebar" aria-expanded="false">≡</button><span class="toolbar-crumb">~/research_logs/conversational-ai</span><div class="toolbar-meta"><span>LOG 002</span><nav class="language-switch" aria-label="Язык"><a class="active" data-language="ru" href="conversational-ai-evaluation.html" aria-current="page">RU</a><a data-language="en" href="../en/blog/conversational-ai-evaluation.html">EN</a></nav><span>AI EVALUATION</span></div></header>
+            <div class="article-dashboard"><section class="article-shell"><div class="article-commandbar"><span><b>$</b> cat conversational-ai-evaluation.md</span><span>research log</span></div><div class="article-body"><article class="article">
+                <a class="back-link" href="../index.html">← к портфолио</a>
+
+                <header class="article-hero">
+                    <p class="article-kicker">Conversational AI / метрики качества / аналитика поддержки</p>
+                    <h1>Почему оценка Conversational AI сложнее, чем кажется</h1>
+                    <p class="article-subtitle">О критериях качества и о том, почему корректность, полезность и удовлетворённость описывают разные свойства ответа.</p>
+                    <div class="article-stats" aria-label="Ключевые противоречия статьи">
+                        <span><strong>CSAT</strong> может обмануть</span>
+                        <span><strong>точность</strong> не всё решает</span>
+                        <span><strong>handoff</strong> может быть успехом</span>
+                    </div>
+                </header>
+
+                <section class="article-section">
+                    <h2>Основной вопрос при оценке чат-бота</h2>
+                    <p>Когда люди впервые сталкиваются с оценкой Conversational AI, кажется, что задача довольно проста.</p>
+                    <p>Нужно лишь ответить на вопрос: насколько хорошо работает бот?</p>
+                    <p>Логично предположить, что ответ можно получить из одной метрики. Например:</p>
+                    <ul class="compact-list">
+                        <li>доля успешных диалогов;</li>
+                        <li>удовлетворённость пользователей;</li>
+                        <li>процент обращений, решённых без оператора;</li>
+                        <li>оценка модели.</li>
+                    </ul>
+                    <p>По мере работы с ботами и системами поддержки я пришёл к выводу: оценка Conversational AI не сводится к поиску одной метрики.</p>
+                    <blockquote>Это задача проектирования системы измерений.</blockquote>
+                </section>
+
+                <section class="article-section">
+                    <h2>Когда пользователи довольны неправильным ответом</h2>
+                    <p>На первый взгляд это звучит странно. Но такое происходит постоянно.</p>
+                    <p>Представим ситуацию. Пользователь спрашивает: “Где мой заказ?”</p>
+                    <p>Бот уверенно отвечает: “Заказ находится в пути и будет доставлен завтра.”</p>
+                    <p>Ответ выглядит отлично:</p>
+                    <ul class="compact-list">
+                        <li>понятный;</li>
+                        <li>вежливый;</li>
+                        <li>быстрый.</li>
+                    </ul>
+                    <p>Пользователь заканчивает диалог. Система фиксирует успех.</p>
+                    <p>Проблема в том, что доставка была отменена два дня назад.</p>
+                    <aside class="article-note">
+                        <p>Пользователь доволен здесь и сейчас. Но ответ остаётся неправильным.</p>
+                        <p>Если измерять только удовлетворённость, такой диалог будет выглядеть успешным. Если измерять только корректность, он будет выглядеть провальным.</p>
+                    </aside>
+                    <p>Кто прав? На практике — никто. Мы просто измеряем разные вещи.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Когда правильный ответ вызывает недовольство</h2>
+                    <p>Есть и обратная ситуация.</p>
+                    <p>Пользователь пишет: “Верните деньги за заказ.”</p>
+                    <p>Бот отвечает абсолютно корректно: “К сожалению, возврат невозможен согласно правилам сервиса.”</p>
+                    <p>Ответ точный, полный и соответствует бизнес-логике. Но пользователь остаётся недоволен.</p>
+                    <p>Если смотреть только на CSAT, можно сделать вывод, что бот работает плохо. Хотя проблема находится не в качестве ответа.</p>
+                    <p>Проблема находится в ожиданиях пользователя.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Почему одной метрики недостаточно</h2>
+                    <p>Во время одного из исследований качества поддержки мы пришли к выводу, что качество ответа нельзя описать одним числом.</p>
+                    <p>Мы начали рассматривать ответ сразу по нескольким измерениям.</p>
+                    <div class="lesson-list">
+                        <div>
+                            <span>измерение</span>
+                            <h3>Корректность</h3>
+                            <p>Правильный ли ответ вообще? Соответствует ли он реальному состоянию системы?</p>
+                        </div>
+                        <div>
+                            <span>измерение</span>
+                            <h3>Полнота</h3>
+                            <p>Получил ли пользователь всю необходимую информацию?</p>
+                        </div>
+                        <div>
+                            <span>измерение</span>
+                            <h3>Качество формулировки</h3>
+                            <p>Можно ли понять ответ без дополнительных уточнений?</p>
+                        </div>
+                        <div>
+                            <span>измерение</span>
+                            <h3>Полезность</h3>
+                            <p>Помогает ли ответ решить проблему пользователя?</p>
+                        </div>
+                    </div>
+                    <p>При разметке стало видно, что эти критерии могут конфликтовать друг с другом.</p>
+                    <p>Ответ может быть корректным, но бесполезным. Или полезным, но фактически неверным.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Ограничения автоматической оценки</h2>
+                    <p>Когда появляются LLM, возникает соблазн автоматизировать оценку качества.</p>
+                    <p>Идея выглядит красиво: берём модель, показываем ей вопрос и ответ, получаем оценку.</p>
+                    <p>На практике всё оказывается значительно сложнее. Даже хорошие модели склонны:</p>
+                    <ul class="compact-list">
+                        <li>переоценивать уверенные ответы;</li>
+                        <li>путать полноту и полезность;</li>
+                        <li>плохо учитывать бизнес-контекст;</li>
+                        <li>по-разному интерпретировать неоднозначные ситуации.</li>
+                    </ul>
+                    <p>Особенно заметно это становится в поддержке пользователей. Многие ответы невозможно оценить без знания внутренних процессов компании.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Риск оптимизации по одной метрике</h2>
+                    <p>За последние годы я видел множество команд, пытавшихся найти одну универсальную цифру качества.</p>
+                    <p>При оптимизации под один показатель его значение может расти без сопоставимого улучшения пользовательского опыта.</p>
+                    <p>Классический пример — процент обращений, закрытых ботом.</p>
+                    <p>На бумаге показатель выглядит отлично. Но если увеличить его любой ценой, бот начинает чаще удерживать пользователей внутри сценариев, которые должен передавать оператору.</p>
+                    <aside class="article-note">
+                        <p>Формально эффективность растёт. Фактически пользовательский опыт ухудшается.</p>
+                    </aside>
+                </section>
+
+                <section class="article-section">
+                    <h2>Роль передачи диалога оператору</h2>
+                    <p>Один из выводов анализа качества ботов:</p>
+                    <blockquote>Качество поддержки включает корректную передачу диалога оператору, когда автоматический сценарий не покрывает ситуацию.</blockquote>
+                    <p>Способность определить границу применимости сценария — отдельная часть качества такой системы.</p>
+                    <p>В некоторых ситуациях подходящий ответ бота выглядит так: “Я не могу помочь с этой проблемой. Сейчас подключу специалиста.”</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Сопоставление с оценкой работы поддержки</h2>
+                    <p>Чем больше я занимался анализом Conversational AI, тем чаще замечал сходство с оценкой работы сотрудников поддержки.</p>
+                    <p>Мы редко оцениваем человека по одному числу. Мы смотрим сразу на несколько факторов:</p>
+                    <ul class="compact-list">
+                        <li>правильность решений;</li>
+                        <li>скорость;</li>
+                        <li>качество коммуникации;</li>
+                        <li>удовлетворённость клиента;</li>
+                        <li>соблюдение процессов.</li>
+                    </ul>
+                    <p>Для ботов набор критериев получается похожим.</p>
+                </section>
+
+                <section class="article-section">
+                    <h2>Чему меня научили исследования Conversational AI</h2>
+                    <div class="lesson-list">
+                        <div>
+                            <span>01</span>
+                            <h3>Не существует одной метрики качества</h3>
+                            <p>Любая одиночная метрика рано или поздно начинает вводить в заблуждение.</p>
+                        </div>
+                        <div>
+                            <span>02</span>
+                            <h3>Удовлетворённость и качество — разные вещи</h3>
+                            <p>Пользователь может быть доволен неправильным ответом и недоволен правильным.</p>
+                        </div>
+                        <div>
+                            <span>03</span>
+                            <h3>Автоматическая оценка имеет ограничения</h3>
+                            <p>Даже хорошие модели плохо понимают контекст без дополнительной информации.</p>
+                        </div>
+                        <div>
+                            <span>04</span>
+                            <h3>Качество начинается с определения критериев</h3>
+                            <p>Прежде чем оценивать ответы, нужно договориться о том, что вообще считается хорошим ответом.</p>
+                        </div>
+                        <div>
+                            <span>05</span>
+                            <h3>Хорошая система знает свои ограничения</h3>
+                            <p>В некоторых случаях качество повышается, когда бот вовремя передаёт диалог человеку.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="article-section article-conclusion">
+                    <h2>Заключение</h2>
+                    <p>Когда говорят про Conversational AI, обсуждение часто сводится к моделям.</p>
+                    <p>Какая архитектура лучше. Какой LLM показывает более высокий результат. Какой промпт работает эффективнее.</p>
+                    <p>Но в реальных продуктах главная проблема обычно находится не в модели. Она находится в измерениях.</p>
+                    <p>Пока мы не можем надёжно определить, что такое хороший ответ, любые разговоры о качестве становятся субъективными.</p>
+                    <blockquote>Оценка Conversational AI включает задачи аналитики, разметки и исследования контекста.</blockquote>
+                    <p>Не потому что модели не важны. А потому что невозможно улучшать то, что мы не умеем измерять.</p>
+                </section>
+
+                <footer class="article-nav" aria-label="Навигация по статьям">
+                    <a class="back-link" href="3-billion-partitions.html">← назад: 3 миллиарда партиций</a>
+                    <a class="next-link" href="memory-pressure.html">дальше: memory pressure →</a>
+                </footer>
+            </article></div></section><footer class="page-footer">LOG 002</footer></div>
+        </main>
+    </div>
+</body>
+</html>
